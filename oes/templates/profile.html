@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header" style="text-align: center;">
+    <h1>My Profile</h1>
+    <p>View your personal account details and overall performance.</p>
+</div>
+
+<div class="auth-card glass" style="max-width: 600px; margin: 3rem auto; padding: 3rem; text-align: left;">
+    <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem;">
+        <i class="fas fa-user-circle" style="font-size: 5rem; color: var(--accent-color);"></i>
+        <div>
+            <h2 style="margin: 0; font-size: 2rem;">{{ user.username }}</h2>
+            <p style="margin: 0.5rem 0; opacity: 0.7; font-weight: 500; color: var(--primary-color);">Role: {{ user.role.capitalize() }}</p>
+            <p style="margin: 0; opacity: 0.6; font-size: 0.85rem;">Member since: {{ user.created_at.strftime('%B %d, %Y') }}</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+        {% if user.role == 'student' %}
+            <div class="stat-card glass" style="padding: 1.5rem; text-align: center;">
+                <i class="fas fa-file-alt" style="font-size: 2rem;"></i>
+                <h3 style="margin: 0.5rem 0; font-size: 1.5rem;">{{ stats.attempts }}</h3>
+                <p style="margin: 0; font-size: 0.85rem;">Total Attempts</p>
+            </div>
+            <div class="stat-card glass" style="padding: 1.5rem; text-align: center;">
+                <i class="fas fa-trophy" style="font-size: 2rem; color: #f1c40f;"></i>
+                <h3 style="margin: 0.5rem 0; font-size: 1.5rem;">{{ stats.avg_score|round(2) if stats.avg_score else 0 }}%</h3>
+                <p style="margin: 0; font-size: 0.85rem;">Average Score</p>
+            </div>
+        {% else %}
+            <div class="stat-card glass" style="padding: 1.5rem; text-align: center;">
+                <i class="fas fa-plus-circle" style="font-size: 2rem;"></i>
+                <h3 style="margin: 0.5rem 0; font-size: 1.5rem;">{{ stats.tests_created }}</h3>
+                <p style="margin: 0; font-size: 0.85rem;">Tests Created</p>
+            </div>
+            <div class="stat-card glass" style="padding: 1.5rem; text-align: center;">
+                <i class="fas fa-user-shield" style="font-size: 2rem; color: var(--accent-color);"></i>
+                <h3 style="margin: 0.5rem 0; font-size: 1.5rem;">Active</h3>
+                <p style="margin: 0; font-size: 0.85rem;">Account Status</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 3rem; text-align: center;">
+        <a href="{{ url_for('logout') }}" class="btn-logout" style="text-decoration: none; padding: 0.8rem 2rem; display: inline-block;">
+            <i class="fas fa-sign-out-alt"></i> Logout from Account
+        </a>
+    </div>
+</div>
+{% endblock %}

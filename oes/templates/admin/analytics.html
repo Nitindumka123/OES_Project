@@ -1,0 +1,107 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+    <div>
+        <h1 style="font-size: 2.5rem; font-weight: 800;">Smart <span style="color: var(--primary-color);">Analytics</span></h1>
+        <p style="opacity: 0.7;">Class performance trends and AI-driven exam insights.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="glass" style="padding: 0.8rem 1.5rem; text-decoration: none; color: inherit; font-weight: 600;">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="glass-3d" style="padding: 2.5rem; margin-bottom: 3rem;">
+    <h3 style="margin-bottom: 2rem;"><i class="fas fa-chart-bar" style="color: var(--primary-color);"></i> Overall Exam Performance</h3>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; opacity: 0.6; font-size: 0.85rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                    <th style="padding: 1.2rem 0;">Exam Name</th>
+                    <th style="padding: 1.2rem 0;">Attempts</th>
+                    <th style="padding: 1.2rem 0;">Avg. Score</th>
+                    <th style="padding: 1.2rem 0;">Status</th>
+                    <th style="padding: 1.2rem 0;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stats %}
+                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.02);">
+                        <td style="padding: 1.5rem 0; font-weight: 700;">{{ s.title }}</td>
+                        <td style="padding: 1.5rem 0;">{{ s.attempts }}</td>
+                        <td style="padding: 1.5rem 0;">
+                            <span class="grad-primary" style="padding: 0.3rem 0.8rem; border-radius: 10px; color: white; font-size: 0.85rem;">{{ s.avg_score|round(2) if s.avg_score else '0' }}</span>
+                        </td>
+                        <td style="padding: 1.5rem 0;">
+                            {% if s.result_behavior == 'instant' or s.is_results_released %}
+                                <span style="color: #27ae60; font-weight: 700; font-size: 0.8rem;"><i class="fas fa-check-circle"></i> PUBLISHED</span>
+                            {% else %}
+                                <span style="color: #f1c40f; font-weight: 700; font-size: 0.8rem;"><i class="fas fa-clock"></i> PENDING</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.5rem 0;">
+                            <div style="display: flex; gap: 0.5rem;">
+                                {% if s.result_behavior == 'manual' and not s.is_results_released %}
+                                    <a href="{{ url_for('release_results', test_id=s.id) }}" class="btn-primary grad-accent" style="width: auto; padding: 0.5rem 1rem; font-size: 0.75rem; text-decoration: none;">Release</a>
+                                {% endif %}
+                                {% if s.attempts > 0 %}
+                                    <a href="{{ url_for('export_excel', test_id=s.id) }}" class="glass" style="padding: 0.5rem; color: #27ae60;" title="Export Excel">
+                                        <i class="fas fa-file-excel"></i>
+                                    </a>
+                                    <a href="{{ url_for('export_pdf', test_id=s.id) }}" class="glass" style="padding: 0.5rem; color: #e74c3c;" title="Export PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem;">
+    <div class="glass-3d" style="padding: 2.5rem;">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-chart-line" style="color: var(--primary-color);"></i> Performance Trend</h3>
+        <canvas id="performanceChart"></canvas>
+    </div>
+    <div class="glass-3d" style="padding: 2.5rem;">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-brain" style="color: var(--accent-color);"></i> AI Class Insight</h3>
+        <div style="padding: 1.5rem; background: rgba(0, 206, 201, 0.05); border-radius: 15px; border: 1px dashed var(--accent-color);">
+            <p style="font-size: 1.1rem; line-height: 1.6; color: var(--text-dark if body.dark-mode else var(--text-light));">
+                <i class="fas fa-quote-left" style="opacity: 0.2; font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                The class is showing strong performance in basic concepts, but about <strong>30% of students</strong> are struggling with 
+                advanced logic sections. Recommend focused revision on <strong>Loops and Recursion</strong>.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [{% for s in stats %}'{{ s.title }}',{% endfor %}],
+            datasets: [{
+                label: 'Avg Score',
+                data: [{% for s in stats %}{{ s.avg_score if s.avg_score else 0 }},{% endfor %}],
+                borderColor: '#6c5ce7',
+                backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}

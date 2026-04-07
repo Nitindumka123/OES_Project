@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OES - AI-Powered Examination System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="light-mode">
+    <nav class="navbar glass">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            OES <span>AI</span>
+        </div>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-chart-line"></i> Dashboard</a>
+                    <a href="{{ url_for('admin_analytics') }}"><i class="fas fa-analytics"></i> Analytics</a>
+                    <a href="{{ url_for('admin_students') }}"><i class="fas fa-users"></i> Students</a>
+                {% else %}
+                    <a href="{{ url_for('student_dashboard') }}"><i class="fas fa-home"></i> Home</a>
+                {% endif %}
+                
+                <a href="{{ url_for('profile') }}" class="user-info">
+                    <div class="avatar-small grad-primary">
+                        {{ session['username'][0].upper() }}
+                    </div>
+                    <span>{{ session['username'] }}</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i></a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}" class="btn-primary" style="width: auto; padding: 0.5rem 1.5rem;">Register</a>
+            {% endif %}
+            <button id="theme-toggle" class="btn-icon"><i class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }} glass">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 AI-Powered OES. All rights reserved.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

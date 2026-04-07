@@ -1,0 +1,53 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1>Student Management</h1>
+        <p>Monitor all registered students and their overall performance.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-primary" style="width: auto; padding: 0.8rem 1.5rem;">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="glass" style="padding: 2rem; margin-top: 2rem;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="border-bottom: 2px solid rgba(255,255,255,0.1);">
+                <th style="padding: 1rem;">Student Name</th>
+                <th style="padding: 1rem;">Registered On</th>
+                <th style="padding: 1rem;">Total Attempts</th>
+                <th style="padding: 1rem;">Avg Score</th>
+                <th style="padding: 1rem;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">
+                        <i class="fas fa-user-circle"></i> {{ s.username }}
+                    </td>
+                    <td style="padding: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                        {{ s.created_at.strftime('%Y-%m-%d') }}
+                    </td>
+                    <td style="padding: 1rem;">{{ s.total_attempts }}</td>
+                    <td style="padding: 1rem;">
+                        <span style="font-weight: 600; color: var(--accent-color);">
+                            {{ s.avg_score|round(2) if s.avg_score else 0 }}%
+                        </span>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <a href="{{ url_for('admin_student_profile', student_id=s.id) }}" class="btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem; width: auto;">
+                            View Profile
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if not students %}
+        <p style="text-align: center; padding: 2rem; opacity: 0.6;">No students registered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

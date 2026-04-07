@@ -1,0 +1,70 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card glass-3d" style="max-width: 500px;">
+    <h2><i class="fas fa-user-plus" style="color: var(--primary-color);"></i> Create Account</h2>
+    <p style="margin-bottom: 2rem; opacity: 0.7;">Join our AI-powered learning community</p>
+    
+    <form method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Username</label>
+                <input type="text" name="username" required placeholder="john_doe">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" name="email" required placeholder="john@example.com">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" id="student_fields">
+            <div class="form-group">
+                <label><i class="fas fa-id-card"></i> Roll Number</label>
+                <input type="text" name="roll_number" placeholder="CS2026001">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-users"></i> Batch</label>
+                <select name="batch_id">
+                    <option value="">Select Batch</option>
+                    {% for batch in batches %}
+                        <option value="{{ batch.id }}">{{ batch.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <div class="password-wrapper">
+                <input type="password" name="password" id="register-password" required placeholder="••••••••">
+                <i class="fas fa-eye toggle-password" data-target="register-password"></i>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label><i class="fas fa-user-shield"></i> I am a...</label>
+            <select name="role" id="role_select" required>
+                <option value="student">Student</option>
+                <option value="admin">Faculty (Admin)</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+    
+    <p style="margin-top: 1.5rem; font-size: 0.9rem;">
+        Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary-color); font-weight: 600;">Login here</a>
+    </p>
+</div>
+
+<script>
+    document.getElementById('role_select').addEventListener('change', function() {
+        const studentFields = document.getElementById('student_fields');
+        if (this.value === 'admin') {
+            studentFields.style.display = 'none';
+        } else {
+            studentFields.style.display = 'grid';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header" style="margin-bottom: 3rem;">
+    <h1 style="font-size: 2.5rem; font-weight: 800;">Welcome, <span style="color: var(--primary-color);">{{ session['username'] }}</span></h1>
+    <p style="opacity: 0.7;">Ready to ace your next exam? Check your schedule below.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1.2fr; gap: 2.5rem;">
+    <!-- Main Content Area -->
+    <div>
+        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-file-signature" style="color: var(--primary-color);"></i> Available Exams</h3>
+        {% if tests %}
+            <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+                {% for test in tests %}
+                    <div class="glass-3d" style="padding: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">{{ test.title }}</h4>
+                            <p style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 1rem;">{{ test.description[:120] }}...</p>
+                            <div style="display: flex; gap: 1.5rem; font-size: 0.8rem; opacity: 0.6;">
+                                <span><i class="fas fa-clock"></i> {{ test.duration }} mins</span>
+                                <span><i class="fas fa-calendar-alt"></i> Ends: {{ test.end_time.strftime('%d %b, %H:%M') }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('take_exam', test_id=test.id) }}" class="btn-primary grad-primary" style="width: auto; padding: 0.8rem 2rem; text-decoration: none;">
+                            Start Exam
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="glass-3d" style="padding: 4rem; text-align: center;">
+                <i class="fas fa-coffee" style="font-size: 3rem; opacity: 0.2; margin-bottom: 1.5rem;"></i>
+                <h4>All caught up!</h4>
+                <p style="opacity: 0.6;">No active exams found for you right now.</p>
+            </div>
+        {% endif %}
+
+        <h3 style="margin: 3rem 0 1.5rem;"><i class="fas fa-history" style="color: var(--secondary-color);"></i> Performance History</h3>
+        {% if history %}
+            <div class="glass-3d" style="padding: 1.5rem;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; opacity: 0.6; font-size: 0.85rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <th style="padding: 1rem 0;">Exam Name</th>
+                            <th style="padding: 1rem 0;">Score</th>
+                            <th style="padding: 1rem 0;">Status</th>
+                            <th style="padding: 1rem 0;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history %}
+                            <tr style="border-bottom: 1px solid rgba(0,0,0,0.02);">
+                                <td style="padding: 1.2rem 0; font-weight: 600;">{{ h.title }}</td>
+                                <td style="padding: 1.2rem 0;">
+                                    {% if h.result_behavior == 'instant' or h.is_results_released %}
+                                        <span class="grad-primary" style="padding: 0.3rem 0.8rem; border-radius: 10px; color: white; font-size: 0.85rem;">{{ h.score|round(1) }}</span>
+                                    {% else %}
+                                        <span style="opacity: 0.4; font-size: 0.85rem;">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1.2rem 0;">
+                                    {% if h.result_behavior == 'instant' or h.is_results_released %}
+                                        <span style="color: #27ae60; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-check-circle"></i> Published</span>
+                                    {% else %}
+                                        <span style="color: #f1c40f; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-clock"></i> Announced Soon</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1.2rem 0;">
+                                    {% if h.result_behavior == 'instant' or h.is_results_released %}
+                                        <a href="{{ url_for('student_results', sub_id=h.id) }}" class="btn-icon" title="View Details"><i class="fas fa-eye"></i></a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="opacity: 0.5; font-size: 0.9rem; text-align: center; padding: 2rem;">No previous attempts found.</p>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar Area -->
+    <div>
+        <div class="glass-3d" style="padding: 2rem; margin-bottom: 2rem; background: linear-gradient(135deg, rgba(108, 92, 231, 0.1), rgba(0, 206, 201, 0.1)); border: 1px solid var(--primary-color);">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-brain" style="color: var(--primary-color);"></i> AI Summary</h3>
+            {% if last_insight %}
+                <div class="insight-item" style="margin-bottom: 1.5rem;">
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 0.3rem;">WEAK AREA</p>
+                    <p style="font-weight: 700; color: #ff7675;">{{ last_insight.weak_area }}</p>
+                </div>
+                <div class="insight-item" style="margin-bottom: 1.5rem;">
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 0.3rem;">RECOMMENDATION</p>
+                    <p style="font-size: 0.9rem; line-height: 1.4;">{{ last_insight.recommendation }}</p>
+                </div>
+                <a href="{{ url_for('profile') }}" style="color: var(--primary-color); font-size: 0.85rem; font-weight: 600; text-decoration: none;">View Detailed Report →</a>
+            {% else %}
+                <p style="opacity: 0.6; font-size: 0.9rem;">Complete an exam to get AI-powered insights!</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-3d" style="padding: 2rem;">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-bell" style="color: #ff7675;"></i> Upcoming</h3>
+            <div id="upcoming_list">
+                {% if upcoming %}
+                    {% for exam in upcoming %}
+                        <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <h4 style="font-size: 0.95rem; margin-bottom: 0.3rem;">{{ exam.title }}</h4>
+                            <p style="font-size: 0.8rem; opacity: 0.6;">{{ exam.start_time.strftime('%d %b, %H:%M') }}</p>
+                            <div class="countdown" data-time="{{ exam.start_time.isoformat() }}" style="font-size: 0.75rem; color: var(--primary-color); font-weight: 700; margin-top: 0.5rem;"></div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="opacity: 0.5; font-size: 0.85rem;">No upcoming exams scheduled.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Countdown Timer for Upcoming Exams
+    function updateCountdowns() {
+        document.querySelectorAll('.countdown').forEach(el => {
+            const startTime = new Date(el.dataset.time).getTime();
+            const now = new Date().getTime();
+            const diff = startTime - now;
+            
+            if (diff <= 0) {
+                el.innerHTML = "STARTS NOW!";
+                el.style.color = "#27ae60";
+            } else {
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                el.innerHTML = `Starts in: ${hours}h ${minutes}m ${seconds}s`;
+            }
+        });
+    }
+    setInterval(updateCountdowns, 1000);
+    updateCountdowns();
+</script>
+{% endblock %}

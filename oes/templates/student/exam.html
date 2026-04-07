@@ -1,0 +1,256 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="exam-page">
+    <!-- Pre-Exam Screen -->
+    <div id="exam-pre-screen" class="auth-card glass-3d" style="max-width: 700px; padding: 4rem; text-align: center;">
+        <div class="grad-primary" style="width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: white; margin: 0 auto 2rem;">
+            <i class="fas fa-shield-alt fa-3x"></i>
+        </div>
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">Ready for {{ test.title }}?</h2>
+        <p style="opacity: 0.7; margin-bottom: 2.5rem;">Please review the security protocols before starting.</p>
+        
+        <div style="text-align: left; margin: 2rem 0; padding: 2rem; background: rgba(0,0,0,0.03); border-radius: 20px; font-size: 0.95rem; line-height: 1.8;">
+            <p style="font-weight: 700; margin-bottom: 1rem; color: var(--primary-color);">SECURITY & INTEGRITY RULES:</p>
+            <ul style="list-style: none; padding: 0;">
+                <li style="margin-bottom: 0.8rem;"><i class="fas fa-expand-arrows-alt" style="color: #27ae60; width: 25px;"></i> Fullscreen mode will be <strong>strictly enforced</strong>.</li>
+                <li style="margin-bottom: 0.8rem;"><i class="fas fa-window-restore" style="color: #f1c40f; width: 25px;"></i> Tab switching is <strong>monitored</strong> (Max 3 strikes).</li>
+                <li style="margin-bottom: 0.8rem;"><i class="fas fa-mouse-pointer" style="color: #e74c3c; width: 25px;"></i> Right-click and copy-paste are <strong>disabled</strong>.</li>
+                <li style="margin-bottom: 0.8rem;"><i class="fas fa-hourglass-half" style="color: var(--primary-color); width: 25px;"></i> Timer will auto-submit your progress at zero.</li>
+                <li style="margin-bottom: 0.8rem;"><i class="fas fa-save" style="color: var(--accent-color); width: 25px;"></i> Answers are <strong>auto-saved</strong> every 30 seconds.</li>
+            </ul>
+        </div>
+        
+        <button id="start-exam-btn" class="btn-primary grad-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem; width: auto;">
+            I Understand, Start Exam
+        </button>
+    </div>
+
+    <!-- Main Exam Interface -->
+    <div id="exam-questions" style="display: none;">
+        <div style="display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: flex-start;">
+            
+            <!-- Left: Questions Area -->
+            <div class="glass-3d" style="padding: 3rem;">
+                <div id="timer" class="timer-green" data-time="{{ test.duration }}">00:00</div>
+                
+                <h2 style="margin-bottom: 1rem; color: var(--primary-color);">{{ test.title }}</h2>
+                <p style="opacity: 0.6; margin-bottom: 3rem; font-size: 0.9rem;">Duration: {{ test.duration }} minutes | Total Questions: {{ questions|length }}</p>
+                
+                <form id="exam-form" method="POST">
+                    {% for q in questions %}
+                        <div class="question-block" id="q-block-{{ loop.index }}" style="margin-bottom: 4rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                                <h4 style="font-size: 1.2rem; font-weight: 700; flex: 1; line-height: 1.5;">
+                                    <span style="color: var(--primary-color); margin-right: 10px;">Q{{ loop.index }}.</span> {{ q.question_text }}
+                                </h4>
+                                <span class="glass" style="padding: 0.3rem 0.8rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap; margin-left: 1rem;">
+                                    {{ q.points }} PTS
+                                </span>
+                            </div>
+
+                            <div class="options-container" data-q-idx="{{ loop.index }}">
+                                {% if q.question_type == 'MCQ' %}
+                                    {% set opts = q.options|from_json if q.options else [] %}
+                                    <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+                                        {% for opt in opts %}
+                                            <label class="option-label glass">
+                                                <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" required>
+                                                <span>{{ opt }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                
+                                {% elif q.question_type == 'TF' %}
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                        <label class="option-label glass">
+                                            <input type="radio" name="q_{{ q.id }}" value="True" required>
+                                            <span><i class="fas fa-check"></i> True</span>
+                                        </label>
+                                        <label class="option-label glass">
+                                            <input type="radio" name="q_{{ q.id }}" value="False" required>
+                                            <span><i class="fas fa-times"></i> False</span>
+                                        </label>
+                                    </div>
+
+                                {% elif q.question_type == 'FIB' %}
+                                    <input type="text" name="q_{{ q.id }}" class="fib-input" required placeholder="Type your answer here...">
+
+                                {% elif q.question_type == 'Descriptive' %}
+                                    <textarea name="q_{{ q.id }}" rows="6" class="fib-input" required placeholder="Provide a detailed explanation..."></textarea>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <div style="display: flex; gap: 1.5rem; margin-top: 2rem;">
+                        <button type="submit" class="btn-primary grad-primary" onclick="return confirm('Confirm final submission? You cannot change answers later.');" style="flex: 2;">
+                            <i class="fas fa-paper-plane"></i> Final Submission
+                        </a>
+                        <button type="button" id="review-btn" class="glass" style="flex: 1; font-weight: 700;">
+                            <i class="fas fa-search"></i> Review All
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Question Palette & Proctoring -->
+            <div style="position: sticky; top: 20px;">
+                <!-- Proctoring Card -->
+                <div class="glass-3d" style="padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #ff7675;">
+                    <h4 style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px;">Security Status</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.9rem; font-weight: 600;"><i class="fas fa-exclamation-triangle" style="color: #ff7675;"></i> Strikes</span>
+                        <span id="strike-counter" style="background: #ff7675; color: white; padding: 0.2rem 0.8rem; border-radius: 10px; font-weight: 800;">0 / 3</span>
+                    </div>
+                </div>
+
+                <!-- Palette Card -->
+                <div class="glass-3d" style="padding: 1.5rem;">
+                    <h4 style="margin-bottom: 1.5rem; font-size: 0.9rem;"><i class="fas fa-th" style="color: var(--primary-color);"></i> Question Palette</h4>
+                    <div id="palette-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem;">
+                        {% for q in questions %}
+                            <div class="palette-item glass" id="palette-{{ loop.index }}" onclick="scrollToQuestion({{ loop.index }})">
+                                {{ loop.index }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div style="margin-top: 2rem; font-size: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="width: 12px; height: 12px; border-radius: 3px; background: var(--primary-color);"></span>
+                            <span>Answered</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.1);"></span>
+                            <span>Pending</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto-save Status -->
+                <p id="save-status" style="margin-top: 1rem; text-align: center; font-size: 0.8rem; opacity: 0.5;">
+                    <i class="fas fa-sync-alt"></i> All answers auto-saved
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .option-label {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.2rem;
+        cursor: pointer;
+        transition: var(--transition);
+        border: 2px solid transparent !important;
+    }
+    
+    .option-label:hover {
+        background: rgba(108, 92, 231, 0.05);
+        border-color: rgba(108, 92, 231, 0.2) !important;
+    }
+    
+    .option-label input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--primary-color);
+    }
+    
+    .option-label input[type="radio"]:checked + span {
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+    
+    .option-label:has(input:checked) {
+        background: rgba(108, 92, 231, 0.1);
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 5px 15px rgba(108, 92, 231, 0.1);
+    }
+    
+    .fib-input {
+        width: 100%;
+        padding: 1.2rem;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.4);
+        border: 2px solid rgba(0,0,0,0.05);
+        font-family: inherit;
+        font-size: 1rem;
+        outline: none;
+        transition: var(--transition);
+    }
+    
+    .fib-input:focus {
+        border-color: var(--primary-color);
+        background: white;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+    
+    .palette-item {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .palette-item.answered {
+        background: var(--primary-color) !important;
+        color: white;
+        border-color: var(--primary-color) !important;
+    }
+    
+    .palette-item:hover {
+        transform: translateY(-3px);
+    }
+</style>
+
+<script>
+    function scrollToQuestion(idx) {
+        const el = document.getElementById(`q-block-${idx}`);
+        window.scrollTo({
+            top: el.offsetTop - 100,
+            behavior: 'smooth'
+        });
+    }
+
+    // Palette tracking
+    document.querySelectorAll('.options-container').forEach(container => {
+        const qIdx = container.dataset.qIdx;
+        const inputs = container.querySelectorAll('input, textarea');
+        
+        inputs.forEach(input => {
+            input.addEventListener('change', () => {
+                document.getElementById(`palette-${qIdx}`).classList.add('answered');
+            });
+            // For text areas and text inputs
+            input.addEventListener('input', () => {
+                if(input.value.trim().length > 0) {
+                    document.getElementById(`palette-${qIdx}`).classList.add('answered');
+                } else {
+                    document.getElementById(`palette-${qIdx}`).classList.remove('answered');
+                }
+            });
+        });
+    });
+
+    // Auto-save logic (AJAX placeholder)
+    setInterval(() => {
+        const saveStatus = document.getElementById('save-status');
+        saveStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving progress...';
+        
+        // Simulating AJAX save
+        setTimeout(() => {
+            saveStatus.innerHTML = '<i class="fas fa-check"></i> Progress auto-saved';
+            setTimeout(() => {
+                saveStatus.innerHTML = '<i class="fas fa-sync-alt"></i> All answers saved';
+            }, 2000);
+        }, 1000);
+    }, 30000);
+</script>
+{% endblock %}

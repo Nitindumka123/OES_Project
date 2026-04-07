@@ -1,0 +1,47 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card glass-3d" style="max-width: 800px;">
+    <h2><i class="fas fa-edit" style="color: var(--primary-color);"></i> Create New Test</h2>
+    <p style="margin-bottom: 2rem; opacity: 0.7;">Set up your examination details and scheduling</p>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label><i class="fas fa-heading"></i> Test Title</label>
+            <input type="text" name="title" required placeholder="e.g. Python Programming Final Exam">
+        </div>
+        
+        <div class="form-group">
+            <label><i class="fas fa-align-left"></i> Description</label>
+            <textarea name="description" rows="3" placeholder="Explain the rules and topics covered..."></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Start Date & Time</label>
+                <input type="datetime-local" name="start_time" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-calendar-check"></i> End Date & Time</label>
+                <input type="datetime-local" name="end_time" required>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label><i class="fas fa-clock"></i> Duration (Minutes)</label>
+                <input type="number" name="duration" value="60" min="1" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-poll-h"></i> Result Behavior</label>
+                <select name="result_behavior" required>
+                    <option value="instant">Instant (Auto-release after submission)</option>
+                    <option value="manual">Manual (Hold until announced by faculty)</option>
+                </select>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-primary" style="margin-top: 1rem;">Create Test & Manage Questions</button>
+    </form>
+</div>
+{% endblock %}

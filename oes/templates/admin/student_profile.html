@@ -1,0 +1,79 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1>{{ student.username }}'s Profile</h1>
+        <p>Detailed history of student performance.</p>
+    </div>
+    <a href="{{ url_for('admin_students') }}" class="btn-primary" style="width: auto; padding: 0.8rem 1.5rem;">
+        <i class="fas fa-arrow-left"></i> Back to Student List
+    </a>
+</div>
+
+<div class="dashboard-grid" style="margin-top: 2rem;">
+    <!-- Student Info Card -->
+    <div class="stat-card glass">
+        <i class="fas fa-user-circle" style="font-size: 3rem; color: var(--accent-color);"></i>
+        <h3>{{ student.username }}</h3>
+        <p style="opacity: 0.7;">Registered: {{ student.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+
+    <!-- Overall Stats Card -->
+    <div class="stat-card glass">
+        <i class="fas fa-chart-line"></i>
+        <h3>{{ history|length }}</h3>
+        <p>Total Exams Attempted</p>
+    </div>
+
+    <div class="stat-card glass">
+        <i class="fas fa-trophy" style="color: #f1c40f;"></i>
+        {% set total_score = 0 %}
+        {% for h in history %}{% set total_score = total_score + h.score %}{% endfor %}
+        <h3>{{ (total_score / history|length)|round(2) if history|length > 0 else 0 }}%</h3>
+        <p>Overall Average Score</p>
+    </div>
+</div>
+
+<div class="glass" style="margin-top: 3rem; padding: 2rem;">
+    <h3>Attempt History</h3>
+    <div style="margin-top: 1.5rem;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 1rem;">Test Title</th>
+                    <th style="padding: 1rem;">Attempted Date</th>
+                    <th style="padding: 1rem;">Score</th>
+                    <th style="padding: 1rem;">AI Insights</th>
+                    <th style="padding: 1rem;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem;">{{ h.title }}</td>
+                        <td style="padding: 1rem; font-size: 0.9rem; opacity: 0.7;">{{ h.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="padding: 1rem; font-weight: 600;">{{ h.score|round(2) }}%</td>
+                        <td style="padding: 1rem; font-size: 0.85rem; max-width: 250px;">
+                            {% if h.ai_feedback %}
+                                {% set ai = h.ai_feedback|from_json %}
+                                <span style="color: var(--accent-color);">{{ ai.weak_area }}</span> (Weak area)
+                            {% else %}
+                                <span style="opacity: 0.5;">No feedback available.</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <a href="{{ url_for('student_results', sub_id=h.id) }}" class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto;">
+                                View Report
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if not history %}
+            <p style="text-align: center; padding: 2rem; opacity: 0.6;">This student hasn't attempted any tests yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header" style="margin-bottom: 3rem;">
+    <h1 style="font-size: 2.5rem; font-weight: 800;">Faculty <span style="color: var(--primary-color);">Overview</span></h1>
+    <p style="opacity: 0.7;">Monitor system health, student progress, and exam performance.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card glass-3d">
+        <i class="fas fa-users"></i>
+        <h3>{{ students }}</h3>
+        <p>Active Students</p>
+    </div>
+    <div class="stat-card glass-3d">
+        <i class="fas fa-file-invoice"></i>
+        <h3>{{ tests }}</h3>
+        <p>Exams Created</p>
+    </div>
+    <div class="stat-card glass-3d">
+        <i class="fas fa-graduation-cap"></i>
+        <h3>{{ submissions }}</h3>
+        <p>Total Submissions</p>
+    </div>
+    <div class="stat-card glass-3d">
+        <i class="fas fa-percent"></i>
+        <h3>{{ completion_rate }}%</h3>
+        <p>Completion Rate</p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 3rem;">
+    <!-- Quick Actions -->
+    <div class="glass-3d" style="padding: 2.5rem;">
+        <h3 style="margin-bottom: 2rem;"><i class="fas fa-rocket" style="color: var(--primary-color);"></i> Quick Actions</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem;">
+            <a href="{{ url_for('create_test') }}" class="glass" style="padding: 1.5rem; text-align: center; text-decoration: none; color: inherit; border: 1px dashed var(--primary-color);">
+                <i class="fas fa-plus-circle" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 0.8rem;"></i>
+                <h4 style="font-size: 0.9rem;">Create Test</h4>
+            </a>
+            <a href="{{ url_for('admin_analytics') }}" class="glass" style="padding: 1.5rem; text-align: center; text-decoration: none; color: inherit; border: 1px dashed var(--accent-color);">
+                <i class="fas fa-chart-pie" style="font-size: 2rem; color: var(--accent-color); margin-bottom: 0.8rem;"></i>
+                <h4 style="font-size: 0.9rem;">Analytics</h4>
+            </a>
+            <a href="{{ url_for('admin_students') }}" class="glass" style="padding: 1.5rem; text-align: center; text-decoration: none; color: inherit; border: 1px dashed var(--secondary-color);">
+                <i class="fas fa-user-graduate" style="font-size: 2rem; color: var(--secondary-color); margin-bottom: 0.8rem;"></i>
+                <h4 style="font-size: 0.9rem;">Students</h4>
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Exams -->
+    <div class="glass-3d" style="padding: 2.5rem;">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-clock" style="color: #ff7675;"></i> Live Exams</h3>
+        <div id="live_exams_list">
+            {% if active_exams %}
+                {% for exam in active_exams %}
+                    <div class="glass" style="padding: 1rem; margin-bottom: 1rem; border-left: 4px solid #ff7675;">
+                        <h4 style="font-size: 0.9rem;">{{ exam.title }}</h4>
+                        <p style="font-size: 0.8rem; opacity: 0.6;">{{ exam.attempts }} active students</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="opacity: 0.5; font-size: 0.9rem; text-align: center; padding: 1rem;">No exams currently live.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="glass-3d" style="margin-top: 3rem; padding: 2.5rem;">
+    <h3 style="margin-bottom: 2rem;"><i class="fas fa-history" style="color: var(--primary-color);"></i> Recent Activity</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                <th style="padding: 1rem 0; opacity: 0.6;">Student</th>
+                <th style="padding: 1rem 0; opacity: 0.6;">Exam</th>
+                <th style="padding: 1rem 0; opacity: 0.6;">Score</th>
+                <th style="padding: 1rem 0; opacity: 0.6;">Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in recent_activity %}
+                <tr style="border-bottom: 1px solid rgba(0,0,0,0.02);">
+                    <td style="padding: 1rem 0; font-weight: 600;">{{ activity.username }}</td>
+                    <td style="padding: 1rem 0;">{{ activity.title }}</td>
+                    <td style="padding: 1rem 0;"><span class="grad-primary" style="padding: 0.3rem 0.8rem; border-radius: 10px; color: white; font-size: 0.8rem;">{{ activity.score }}</span></td>
+                    <td style="padding: 1rem 0; opacity: 0.6; font-size: 0.85rem;">{{ activity.end_time.strftime('%H:%M, %d %b') }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
